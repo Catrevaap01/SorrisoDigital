@@ -9,7 +9,7 @@ import { logger } from '../../utils/logger';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../config/supabase';
 import { DentistaTabParamList } from '../../navigation/types';
-import { Agendamento, ServiceResult, buscarAgendaDentista, buscarAgendamentosDentistaPorPeriodo } from '../../services/agendamentoService';
+import { Agendamento, ServiceResult, buscarAgendaDentista, buscarTodosAgendamentosDentista } from '../../services/agendamentoService';
 import { buscarContadoresDentista, buscarTriagensDentista, Contadores, Triagem } from '../../services/triagemService';
 import {
   exportarAnamnesePdf,
@@ -165,16 +165,11 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     if (!hasLoadedRef.current) {
       setLoading(true);
     }
-    const fimSemana = new Date();
-    const inicioSemana = new Date();
-    inicioSemana.setHours(0, 0, 0, 0);
-    inicioSemana.setDate(inicioSemana.getDate() - 30); // Últimos 30 dias
-    fimSemana.setDate(fimSemana.getDate() + 60); // Próximos 60 dias
 
     const [contResult, triResult, agResult, hojeResult, finResult] = await Promise.all([
       buscarContadoresDentista(profile.id).catch(e => ({ success: false, data: CONTADORES_DEFAULT, error: e.message })),
-      buscarTriagensDentista(profile.id, { minimal: true, limit: 20 }).catch(e => ({ success: false, data: [], error: e.message })),
-      buscarAgendamentosDentistaPorPeriodo(profile.id, inicioSemana, fimSemana).catch(e => ({ success: false, data: [], error: e.message })),
+      buscarTriagensDentista(profile.id, { minimal: true, limit: 200 }).catch(e => ({ success: false, data: [], error: e.message })),
+      buscarTodosAgendamentosDentista(profile.id).catch(e => ({ success: false, data: [], error: e.message })),
       buscarAgendaDentista(profile.id, new Date()).catch(e => ({ success: false, data: [], error: e.message })),
       buscarTratamentosFinanceirosDentista(profile.id, { limit: 10 }).catch(e => ({ success: false, data: [], error: e.message }))
     ]);
@@ -522,8 +517,8 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         if (aIsUrgente && !bIsUrgente) return -1;
         if (!aIsUrgente && bIsUrgente) return 1;
 
-        return new Date(b.created_at || (b as any).appointment_date || (b as any).data_agendamento).getTime() -
-          new Date(a.created_at || (a as any).appointment_date || (a as any).data_agendamento).getTime();
+        return new Date(b.created_at || (b as any).appointment_date || (b as any).data_agendamento || 0).getTime() -
+          new Date(a.created_at || (a as any).appointment_date || (a as any).data_agendamento || 0).getTime();
       });
     }
 
@@ -572,14 +567,21 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       return tPend.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
     }
 
-    // filtroAtivo === 'realizados'
+    // filtroAtivo === 'realizados' — inclui tanto consultas como triagens com status 'realizado'
+    const tReal = triagens.filter(t => {
+      const s = (t.status || '').toLowerCase();
+      return s === 'realizado';
+    });
     const aReal = agendamentos.filter(a => {
       const s = (a.status || '').toLowerCase();
       const as = ((a as any).agendamento_status || '').toLowerCase();
       return s === 'realizado' || as === 'realizado';
     });
-    return aReal.sort((a, b) => new Date((b as any).appointment_date || (b as any).data_agendamento || 0).getTime() - new Date((a as any).appointment_date || (a as any).data_agendamento || 0).getTime());
-  }, [triagens, agendamentos, filtroAtivo]);
+    return [...tReal, ...aReal].sort((a, b) =>
+      new Date((b as any).appointment_date || (b as any).data_agendamento || b.updated_at || b.created_at || 0).getTime() -
+      new Date((a as any).appointment_date || (a as any).data_agendamento || a.updated_at || a.created_at || 0).getTime()
+    );
+  }, [triagens, agendamentos, filtroAtivo, profile?.id]);
 
   const casosPendentes = useMemo(() => {
     return triagens
@@ -615,21 +617,23 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
 
   const renderListItem = ({ item }: { item: ListaItem }) => {
     // Garantir que não confundimos uma Triagem com um Agendamento
-    if (('appointment_date' in item || 'data_agendamento' in item) && !('sintoma_principal' in item)) {
+    if (('appointment_date' in item || 'data_agendamento' in item || 'patient_id' in item) && !('sintoma_principal' in item)) {
       const agendamento = item as Agendamento;
       const statusLower = (agendamento.status || 'pendente').toLowerCase();
       const prioLower = ((agendamento as any).prioridade || 'normal').toLowerCase();
 
       const isUrgente = statusLower === 'urgente' || prioLower === 'urgente' || prioLower === 'alta';
       const statusAg = ((item as any).agendamento_status || '').toLowerCase();
+      const isRealizado = statusLower === 'realizado' || statusAg === 'realizado';
 
-      const effectiveStatus = isUrgente
-        ? 'urgente'
-        : (statusLower === 'realizado' || statusAg === 'realizado')
-          ? 'realizado'
+      const effectiveStatus = isRealizado
+        ? 'realizado'
+        : isUrgente
+          ? 'urgente'
           : statusLower;
 
       const statusInfo = (effectiveStatus === 'urgente' ? STATUS_TRIAGEM.urgente : (APPOINTMENT_STATUS[effectiveStatus] || APPOINTMENT_STATUS.pendente || STATUS_AGENDAMENTO[effectiveStatus] || STATUS_AGENDAMENTO.pendente));
+      const agDateLabel = formatRelativeTime(item.appointment_date || item.created_at || '');
       return (
         <TouchableOpacity style={styles.card} onPress={() => abrirPaciente(item as Agendamento)}>
           <View style={styles.cardRow}>
@@ -639,7 +643,10 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.badgeText}>{statusInfo.label}</Text>
             </View>
           </View>
-          <Text style={styles.meta}>{TIPOS_CONSULTA[item.tipo || 'consulta']?.label || 'Consulta'} · {formatRelativeTime(item.appointment_date)}</Text>
+          <Text style={styles.meta}>
+            {TIPOS_CONSULTA[item.tipo || 'consulta']?.label || 'Consulta'}
+            {agDateLabel ? ` · ${agDateLabel}` : ''}
+          </Text>
         </TouchableOpacity>
       );
     }
@@ -657,11 +664,13 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     // Urgente tem prioridade máxima
     const isUrgente = statusLower === 'urgente' || prioLower === 'urgente' || prioLower === 'alta' || Number((triagem as any).intensidade_dor || 0) > 6;
 
-    const effectiveStatus = isRespondido
-      ? 'respondido'
-      : isUrgente
-        ? 'urgente'
-        : 'pendente';
+    const effectiveStatus = statusLower === 'realizado'
+      ? 'realizado'
+      : isRespondido
+        ? 'respondido'
+        : isUrgente
+          ? 'urgente'
+          : 'pendente';
 
     const statusInfo = STATUS_TRIAGEM[effectiveStatus] || STATUS_TRIAGEM.pendente;
     const prioridade = PRIORIDADE[prioLower] || PRIORIDADE.normal;

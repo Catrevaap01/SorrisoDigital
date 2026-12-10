@@ -25,7 +25,7 @@ const GENERATED_PRECACHE_ASSETS = [
   "/_expo/static/js/web/EvolucaoClinicaScreen-4e25155862d184976749a0980444d78f.js",
   "/_expo/static/js/web/GerirPacientesScreen-56631d1186dfc04509309518a768c77d.js",
   "/_expo/static/js/web/HistoricoScreen-541ab44ddae2043db5e1acd99e20c139.js",
-  "/_expo/static/js/web/index-a36241e47edbb029a5166fbf9c4b0430.js",
+  "/_expo/static/js/web/index-3cf8e16a34cfcb37c339bf12f8b6dd26.js",
   "/_expo/static/js/web/PacienteHistoricoScreen-99a344fc466fe204681d73dbee58babc.js",
   "/_expo/static/js/web/PlanoTratamentoScreen-93cf9638a55f8d58920e186fac5b61d8.js",
   "/_expo/static/js/web/PrescricaoScreen-91c721934d6936915d7ae66e1c9c3971.js",
