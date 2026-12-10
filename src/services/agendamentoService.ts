@@ -82,17 +82,41 @@ const enrichAgendamentosWithPacientes = async (
     new Set(agendaBase.map((a) => a.patient_id).filter(Boolean))
   ) as string[];
 
-    let pacientesById: Record<string, any> = {};
-    if (pacienteIds.length > 0) {
-      const { data: pacientes = [], error: pacientesError } = await supabase
-        .from('profiles')
-        .select('id, nome, telefone, email')
-        .in('id', pacienteIds);
+  let pacientesById: Record<string, any> = {};
+  if (pacienteIds.length > 0) {
+    try {
+      let { data: pacientes = [], error: pacientesError } = await withTimeout(
+        supabase
+          .from('profiles')
+          .select('id, nome, telefone, email')
+          .in('id', pacienteIds),
+        8000
+      );
+
+      if ((pacientesError || !pacientes || pacientes.length === 0)) {
+        const admin = getAdminClient();
+        if (admin) {
+          const adminRes = await withTimeout(
+            admin
+              .from('profiles')
+              .select('id, nome, telefone, email')
+              .in('id', pacienteIds),
+            8000
+          );
+          if (!adminRes.error && adminRes.data?.length) {
+            pacientes = adminRes.data;
+            pacientesError = null;
+          }
+        }
+      }
 
       if (!pacientesError && pacientes && pacientes.length > 0) {
         pacientesById = Object.fromEntries(pacientes.map((p: any) => [p.id, p]));
       }
+    } catch {
+      // Fallback: mantém agendamentos mesmo se falhar enriquecimento do perfil
     }
+  }
 
   return agendaBase.map((ag) => ({
     ...ag,
@@ -332,36 +356,35 @@ export const buscarTodosAgendamentosDentista = async (
   dentistaId: string
 ): Promise<ServiceResult<Agendamento[]>> => {
   try {
-    const client = getAdminClient() || supabase;
-    const [agendaRes, bloqueadosRes] = await Promise.all([
-      withTimeout(client
+    let agendaRes = await withTimeout(
+      supabase
         .from('appointments')
         .select('*')
         .eq('dentist_id', dentistaId)
-        .order('appointment_date', { ascending: false }), 10000),
-      withTimeout(client
-        .from('appointments')
-        .select('patient_id')
-        .in('status', ['solicitado', 'pendente', 'atribuido_dentista', 'confirmado_dentista', 'confirmado_paciente'])
-        .neq('dentist_id', dentistaId), 8000)
-    ]);
+        .order('appointment_date', { ascending: false }),
+      15000
+    );
+
+    if (agendaRes.error || !agendaRes.data || agendaRes.data.length === 0) {
+      const admin = getAdminClient();
+      if (admin) {
+        const adminRes = await withTimeout(
+          admin
+            .from('appointments')
+            .select('*')
+            .eq('dentist_id', dentistaId)
+            .order('appointment_date', { ascending: false }),
+          15000
+        );
+        if (!adminRes.error && (adminRes.data?.length || agendaRes.error)) {
+          agendaRes = adminRes;
+        }
+      }
+    }
 
     if (agendaRes.error) throw agendaRes.error;
 
-    let agendaBase = (agendaRes.data || []) as Agendamento[];
-    const pacientesBloqueados = new Set(
-      (bloqueadosRes.data || []).map((b: any) => b.patient_id || b.paciente_id).filter(Boolean)
-    );
-
-    // Filtra pacientes bloqueados
-    agendaBase = agendaBase.filter((ag) => {
-      const dId = ag.dentist_id || ag.dentista_id;
-      const pId = ag.patient_id || ag.paciente_id;
-      if (dId === dentistaId) return true;
-      if (!pId) return true;
-      return !pacientesBloqueados.has(pId);
-    });
-
+    const agendaBase = (agendaRes.data || []) as Agendamento[];
     const agendaEnriquecida = await enrichAgendamentosWithPacientes(agendaBase);
 
     return { success: true, data: agendaEnriquecida };

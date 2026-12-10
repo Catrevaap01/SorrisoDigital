@@ -174,9 +174,79 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       buscarTratamentosFinanceirosDentista(profile.id, { limit: 10 }).catch(e => ({ success: false, data: [], error: e.message }))
     ]);
 
-    setContadores(contResult.success ? contResult.data ?? CONTADORES_DEFAULT : CONTADORES_DEFAULT);
-    setTriagens(triResult.success ? triResult.data ?? [] : []);
-    setAgendamentos(agResult.success ? agResult.data ?? [] : []);
+    const contData = contResult.success ? contResult.data ?? CONTADORES_DEFAULT : CONTADORES_DEFAULT;
+    let triData = triResult.success ? triResult.data ?? [] : [];
+    let agData = agResult.success ? agResult.data ?? [] : [];
+
+    // Fail-safe: se o contador indica realizados > 0 mas nenhuma das listas carregou itens realizados,
+    // faz busca direta nas tabelas triagens e appointments pelo status 'realizado'
+    const temRealizadoCarregado =
+      triData.some((t) => String(t.status || '').trim().toLowerCase() === 'realizado') ||
+      agData.some((a) => {
+        const s = String(a.status || '').trim().toLowerCase();
+        const as = String((a as any).agendamento_status || '').trim().toLowerCase();
+        return s === 'realizado' || as === 'realizado';
+      });
+
+    if (contData.realizados > 0 && !temRealizadoCarregado) {
+      try {
+        const [realTriRes, realAgRes] = await Promise.all([
+          supabase
+            .from('triagens')
+            .select('*')
+            .eq('dentista_id', profile.id)
+            .ilike('status', 'realizado'),
+          supabase
+            .from('appointments')
+            .select('*')
+            .eq('dentist_id', profile.id)
+            .ilike('status', 'realizado'),
+        ]);
+
+        const extraTris = (realTriRes.data || []) as Triagem[];
+        const extraAgs = (realAgRes.data || []) as Agendamento[];
+
+        const extraPatientIds = Array.from(
+          new Set([
+            ...extraTris.map((t) => t.paciente_id),
+            ...extraAgs.map((a) => a.patient_id),
+          ].filter(Boolean))
+        ) as string[];
+
+        let nomesMap: Record<string, any> = {};
+        if (extraPatientIds.length > 0) {
+          const { data: profs } = await supabase
+            .from('profiles')
+            .select('id, nome, telefone, email')
+            .in('id', extraPatientIds);
+          if (profs) {
+            nomesMap = Object.fromEntries(profs.map((p: any) => [p.id, p]));
+          }
+        }
+
+        if (extraTris.length > 0) {
+          const existingTriIds = new Set(triData.map((t) => t.id));
+          const mergedTris = extraTris
+            .filter((t) => !existingTriIds.has(t.id))
+            .map((t) => ({ ...t, paciente: t.paciente || nomesMap[t.paciente_id || ''] }));
+          triData = [...triData, ...mergedTris];
+        }
+
+        if (extraAgs.length > 0) {
+          const existingAgIds = new Set(agData.map((a) => a.id));
+          const mergedAgs = extraAgs
+            .filter((a) => !existingAgIds.has(a.id))
+            .map((a) => ({ ...a, paciente: a.paciente || nomesMap[a.patient_id || ''] }));
+          agData = [...agData, ...mergedAgs];
+        }
+      } catch (fallbackErr) {
+        logger.warn('Dashboard: fallback de realizados falhou:', fallbackErr);
+      }
+    }
+
+    setContadores(contData);
+    setTriagens(triData);
+    setAgendamentos(agData);
     setAgendaHoje(hojeResult.success ? hojeResult.data ?? [] : []);
     setProcedimentosFin(finResult.success ? finResult.data ?? [] : []);
 
@@ -569,12 +639,12 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
 
     // filtroAtivo === 'realizados' — inclui tanto consultas como triagens com status 'realizado'
     const tReal = triagens.filter(t => {
-      const s = (t.status || '').toLowerCase();
+      const s = String(t.status || '').trim().toLowerCase();
       return s === 'realizado';
     });
     const aReal = agendamentos.filter(a => {
-      const s = (a.status || '').toLowerCase();
-      const as = ((a as any).agendamento_status || '').toLowerCase();
+      const s = String(a.status || '').trim().toLowerCase();
+      const as = String((a as any).agendamento_status || '').trim().toLowerCase();
       return s === 'realizado' || as === 'realizado';
     });
     return [...tReal, ...aReal].sort((a, b) =>
@@ -1017,7 +1087,8 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       ) : (
         <FlatList
           data={dadosFiltrados}
-          keyExtractor={(item) => item.id}
+          extraData={{ filtroAtivo, count: dadosFiltrados.length }}
+          keyExtractor={(item, index) => `${'sintoma_principal' in item ? 'tri' : 'ag'}-${item.id || index}`}
           renderItem={renderListItem}
           ListHeaderComponent={header}
           ListEmptyComponent={<View style={styles.center}><Text style={styles.empty}>Nenhum item para este filtro.</Text></View>}

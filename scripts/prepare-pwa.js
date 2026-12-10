@@ -50,6 +50,10 @@ const sourceSwPath = path.join(webDir, 'service-worker.js');
 const targetSwPath = path.join(distDir, 'service-worker.js');
 let serviceWorker = fs.readFileSync(sourceSwPath, 'utf8');
 serviceWorker = serviceWorker.replace(
+  "const CACHE_VERSION = 'v3.0.0';",
+  `const CACHE_VERSION = 'v3.0.0-${Date.now()}';`
+);
+serviceWorker = serviceWorker.replace(
   'self.__TEODONTO_PRECACHE_ASSETS__ || []',
   JSON.stringify(precacheAssets, null, 2)
 );

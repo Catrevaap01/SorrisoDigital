@@ -422,23 +422,27 @@ export const buscarTriagensDentista = async (
   options: { minimal?: boolean; limit?: number } = {}
 ): Promise<ServiceResult<Triagem[]>> => {
   try {
-    let query = supabase
-      .from('triagens')
-      .select('*')
-      .eq('dentista_id', dentistaId);
-
-    if (options.limit) query = query.limit(options.limit);
-    else query = query.limit(100);
-
+    const limit = options.limit || 200;
     const { data, error } = await withTimeout(
-      query.order('created_at', { ascending: false }) as any, 
-      6000
+      tryAdminFallback(async (client) =>
+        await client
+          .from('triagens')
+          .select('*')
+          .eq('dentista_id', dentistaId)
+          .order('created_at', { ascending: false })
+          .limit(limit)
+      ) as any,
+      15000
     );
 
     if (error) throw error;
     const normalized = ((data || []) as any[]).map(normalizeTriagemRecord);
-    const enriched = await enrichTriagens(normalized, { minimal: options.minimal });
-    return { success: true, data: enriched };
+    try {
+      const enriched = await enrichTriagens(normalized, { minimal: options.minimal });
+      return { success: true, data: enriched };
+    } catch {
+      return { success: true, data: normalized };
+    }
   } catch (err) {
     const handled = handleError(err, 'triagemService.buscarTriagensDentista');
     return { success: false, error: handled };
