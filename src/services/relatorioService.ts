@@ -1039,12 +1039,12 @@ export const buildGeneralBillingHtml = (relatorio: RelatorioGeral, issuedByName?
 
         <div class="signatures">
           <div class="sign-box">
-            <div class="sign-line">Direção Clínica</div>
-            <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola</div>
+            <div class="sign-line">${issuedByName || 'Direção Clínica'}</div>
+            <div style="font-size:9.5px; color:#64748b;">Direção Clínica · TeOdonto Angola</div>
           </div>
           <div class="sign-box">
-            <div class="sign-line">Direção Financeira</div>
-            <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola</div>
+            <div class="sign-line">${issuedByName || 'Direção Financeira'}</div>
+            <div style="font-size:9.5px; color:#64748b;">Direção Financeira · TeOdonto Angola</div>
           </div>
         </div>
 

@@ -7,9 +7,94 @@
 import { Platform } from 'react-native';
 import { gerarRelatorioDentista, gerarRelatorioGeral } from './relatorioService';
 import { exportHtmlAsPdf } from '../utils/pdfExportUtils';
-import { supabase, SUPABASE_SERVICE_ROLE_KEY } from '../config/supabase';
+import { supabase, getAdminClient, SUPABASE_SERVICE_ROLE_KEY } from '../config/supabase';
 
 type PdfResult = { success: boolean; error?: string };
+type ProfissionalPdf = { nome: string; crm?: string };
+
+const formatDrName = (nome?: string | null, fallback = 'Médico Dentista'): string => {
+  const clean = (nome || '').trim();
+  if (!clean) return fallback;
+  return clean.toLowerCase().startsWith('dr') ? clean : `Dr(a). ${clean}`;
+};
+
+const resolveProfissionalPdf = async (
+  dentistaId?: string | null,
+  fallbackNome?: string | null,
+  fallbackCrm?: string | null,
+  pacienteDentistId?: string | null
+): Promise<ProfissionalPdf> => {
+  const client = getAdminClient() || supabase;
+
+  if (fallbackNome && fallbackNome.trim()) {
+    return { nome: fallbackNome.trim(), crm: fallbackCrm || undefined };
+  }
+
+  const candidateIds = [dentistaId, pacienteDentistId].filter(Boolean) as string[];
+  for (const id of candidateIds) {
+    try {
+      const { data } = await client
+        .from('profiles')
+        .select('nome, crm, numero_registro')
+        .eq('id', id)
+        .maybeSingle();
+      if (data?.nome) {
+        return {
+          nome: data.nome,
+          crm: (data as any).crm || (data as any).numero_registro || fallbackCrm || undefined,
+        };
+      }
+    } catch { /* ignore */ }
+  }
+
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const uid = authData?.user?.id;
+    if (uid) {
+      const { data: prof } = await client
+        .from('profiles')
+        .select('nome, crm, numero_registro')
+        .eq('id', uid)
+        .maybeSingle();
+      if (prof?.nome) {
+        return {
+          nome: prof.nome,
+          crm: (prof as any).crm || (prof as any).numero_registro || fallbackCrm || undefined,
+        };
+      }
+      const metaNome = authData?.user?.user_metadata?.nome;
+      if (metaNome) return { nome: metaNome, crm: fallbackCrm || undefined };
+    }
+  } catch { /* ignore */ }
+
+  return { nome: '', crm: fallbackCrm || undefined };
+};
+
+const resolveDiretorClinicoNome = async (): Promise<string | undefined> => {
+  const client = getAdminClient() || supabase;
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const uid = authData?.user?.id;
+    if (uid) {
+      const { data: currentProf } = await client
+        .from('profiles')
+        .select('nome, tipo')
+        .eq('id', uid)
+        .maybeSingle();
+      if (currentProf?.nome && (currentProf.tipo === 'admin' || currentProf.tipo === 'secretario')) {
+        return currentProf.nome;
+      }
+    }
+    const { data: adminProf } = await client
+      .from('profiles')
+      .select('nome')
+      .eq('tipo', 'admin')
+      .limit(1)
+      .maybeSingle();
+    if (adminProf?.nome) return adminProf.nome;
+  } catch { /* ignore */ }
+  return undefined;
+};
 
 const formatDate = (d: string | null | undefined) => {
   if (!d) return '-';
@@ -389,7 +474,7 @@ const CSS_BASE = `
 
 // ─── Relatório Geral Consolidado ──────────────────────────────
 
-const buildGeneralHtml = (relatorio: any): string => {
+const buildGeneralHtml = (relatorio: any, diretorNome?: string): string => {
   const dentistas = relatorio.dentistas || [];
   const secretarios = relatorio.secretarios || [];
 
@@ -600,12 +685,12 @@ const buildGeneralHtml = (relatorio: any): string => {
     <!-- ─── Assinaturas ─── -->
     <div class="signatures">
       <div class="sign-box">
-        <div class="sign-line">Diretor Clínico / Responsável Técnico</div>
-        <div class="sign-role">Conselho Odontológico de Angola</div>
+        <div class="sign-line">${diretorNome || 'Diretor Clínico / Responsável Técnico'}</div>
+        <div class="sign-role">${diretorNome ? 'Direção Clínica · ' : ''}Conselho Odontológico de Angola</div>
       </div>
       <div class="sign-box">
-        <div class="sign-line">Administração Geral & Finanças</div>
-        <div class="sign-role">Sorriso Digital / TeOdonto Angola</div>
+        <div class="sign-line">${diretorNome || 'Administração Geral & Finanças'}</div>
+        <div class="sign-role">Administração Geral · Sorriso Digital / TeOdonto Angola</div>
       </div>
     </div>
 
@@ -862,7 +947,9 @@ const buildSecretarioHtml = (data: any): string => {
 const buildHistoricoPacienteHtml = (
   paciente: any,
   triagens: any[],
-  agendamentos: any[]
+  agendamentos: any[],
+  profissional?: ProfissionalPdf,
+  diretorNome?: string
 ): string => {
   const triagemRows = triagens.length > 0 ? triagens
     .slice(0, 50)
@@ -1007,12 +1094,12 @@ const buildHistoricoPacienteHtml = (
 
     <div class="signatures">
       <div class="sign-box">
-        <div class="sign-line">Dr(a). Médico Dentista Assistente</div>
-        <div class="sign-role">TeOdonto Angola</div>
+        <div class="sign-line">${formatDrName(profissional?.nome, 'Médico Dentista Assistente')}</div>
+        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Assistente · TeOdonto Angola</div>
       </div>
       <div class="sign-box">
-        <div class="sign-line">Direção Clínica & Arquivo</div>
-        <div class="sign-role">TeOdonto Angola</div>
+        <div class="sign-line">${diretorNome || paciente?.nome || 'Direção Clínica & Arquivo'}</div>
+        <div class="sign-role">${diretorNome ? 'Direção Clínica & Arquivo · TeOdonto Angola' : 'Paciente / Responsável · TeOdonto Angola'}</div>
       </div>
     </div>
 
@@ -1056,11 +1143,14 @@ const getAdminCredentials = async (): Promise<{ url: string; key: string } | nul
 // ─── Public API ──────────────────────────────────────────────────
 
 export const exportarRelatorioGeralPdf = async (): Promise<PdfResult> => {
-  const result = await gerarRelatorioGeral();
+  const [result, diretorNome] = await Promise.all([
+    gerarRelatorioGeral(),
+    resolveDiretorClinicoNome(),
+  ]);
   if (!result.success || !result.data) {
     return { success: false, error: result.error || 'Erro ao gerar relatório geral' };
   }
-  return exportHtmlAsPdf(buildGeneralHtml(result.data), 'relatorio-geral.pdf');
+  return exportHtmlAsPdf(buildGeneralHtml(result.data, diretorNome), 'relatorio-geral.pdf');
 };
 
 export const exportarRelatorioDentistaPdf = async (
@@ -1149,7 +1239,7 @@ export const exportarHistoricoPacientePdf = async (
     const [pacienteRes, triagensRes, agendamentosRes] = await Promise.all([
       supabase
         .from('profiles')
-        .select('id, nome, email, telefone, data_nascimento, genero, provincia, provincia_id, historico_medico, alergias, medicamentos_atuais, provincias(nome)')
+        .select('id, nome, email, telefone, data_nascimento, genero, provincia, provincia_id, dentist_id, historico_medico, alergias, medicamentos_atuais, provincias(nome)')
         .eq('id', pacienteId)
         .single(),
       supabase
@@ -1176,9 +1266,9 @@ export const exportarHistoricoPacientePdf = async (
         const { createClient } = await import('@supabase/supabase-js');
         const admin = createClient(creds.url, creds.key, { auth: { persistSession: false } });
         const [pAdmin, tAdmin, aAdmin] = await Promise.all([
-          admin.from('profiles').select('id, nome, email, telefone, data_nascimento, genero, provincia, provincia_id, historico_medico, alergias, medicamentos_atuais, provincias(nome)').eq('id', pacienteId).single(),
+          admin.from('profiles').select('id, nome, email, telefone, data_nascimento, genero, provincia, provincia_id, dentist_id, historico_medico, alergias, medicamentos_atuais, provincias(nome)').eq('id', pacienteId).single(),
           admin.from('triagens').select('*, dentista:dentista_id(nome)').eq('paciente_id', pacienteId).order('created_at', { ascending: false }).limit(50),
-          admin.from('appointments').select('*, dentista:dentist_id(nome)').eq('paciente_id', pacienteId).order('appointment_date', { ascending: false }).limit(50),
+          admin.from('appointments').select('*, dentista:dentist_id(nome)').eq('patient_id', pacienteId).order('appointment_date', { ascending: false }).limit(50),
         ]);
 
         if (pAdmin.data) {
@@ -1204,7 +1294,19 @@ export const exportarHistoricoPacientePdf = async (
       dentista: a.dentista || undefined,
     }));
 
-    const html = buildHistoricoPacienteHtml(paciente, triagens, agendamentos);
+    const firstDentistFromAg = agendamentos.find((a: any) => a.dentista?.nome || a.dentist_id);
+    const firstDentistFromTri = triagens.find((t: any) => t.dentista?.nome || t.dentista_id);
+    const [profissional, diretorNome] = await Promise.all([
+      resolveProfissionalPdf(
+        firstDentistFromAg?.dentist_id || firstDentistFromTri?.dentista_id,
+        firstDentistFromAg?.dentista?.nome || firstDentistFromTri?.dentista?.nome,
+        undefined,
+        (pacienteData as any).dentist_id
+      ),
+      resolveDiretorClinicoNome(),
+    ]);
+
+    const html = buildHistoricoPacienteHtml(paciente, triagens, agendamentos, profissional, diretorNome);
     return exportHtmlAsPdf(html, `historico-${paciente.nome?.replace(/[^a-z0-9]/gi, '_') || 'paciente'}.pdf`);
   } catch (err: any) {
     return { success: false, error: err.message || 'Erro ao gerar histórico do paciente' };
@@ -1221,7 +1323,7 @@ export const exportarFichaPdf = async (html: string, nomeP?: string): Promise<Pd
 const safeFileName = (value?: string) =>
   (value || 'paciente').replace(/[^a-z0-9]/gi, '_');
 
-const buildAnamneseHtml = (paciente: any, anamnese: any) => `
+const buildAnamneseHtml = (paciente: any, anamnese: any, profissional?: ProfissionalPdf) => `
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
@@ -1292,8 +1394,8 @@ const buildAnamneseHtml = (paciente: any, anamnese: any) => `
         <div class="sign-role">Declaro que as informações prestadas são verídicas</div>
       </div>
       <div class="sign-box">
-        <div class="sign-line">Dr(a). Médico Dentista Avaliador</div>
-        <div class="sign-role">TeOdonto Angola</div>
+        <div class="sign-line">${formatDrName(profissional?.nome, 'Médico Dentista Avaliador')}</div>
+        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Avaliador · TeOdonto Angola</div>
       </div>
     </div>
 
@@ -1306,7 +1408,7 @@ const buildAnamneseHtml = (paciente: any, anamnese: any) => `
 </body>
 </html>`;
 
-const buildPlanoHtml = (paciente: any, procedimentos: any[]) => {
+const buildPlanoHtml = (paciente: any, procedimentos: any[], profissional?: ProfissionalPdf) => {
   const total = (procedimentos || []).reduce((sum: number, item: any) => sum + Number(item.valor || 0), 0);
   const rows = (procedimentos || []).map((item: any) => `
     <tr>
@@ -1398,8 +1500,8 @@ const buildPlanoHtml = (paciente: any, procedimentos: any[]) => {
         <div class="sign-role">De acordo com o plano proposto</div>
       </div>
       <div class="sign-box">
-        <div class="sign-line">Dr(a). Médico Dentista Assistente</div>
-        <div class="sign-role">TeOdonto Angola</div>
+        <div class="sign-line">${formatDrName(profissional?.nome, 'Médico Dentista Assistente')}</div>
+        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Assistente · TeOdonto Angola</div>
       </div>
     </div>
 
@@ -1413,17 +1515,76 @@ const buildPlanoHtml = (paciente: any, procedimentos: any[]) => {
 </html>`;
 };
 
-const buildPrescricaoHtml = (paciente: any, prescricao: any) => {
-  const medicamentos = Array.isArray(prescricao?.medicamentos) ? prescricao.medicamentos : [];
-  const meds = medicamentos.map((m: any) => `
-    <tr>
-      <td><strong>${m.nome || '-'}</strong></td>
-      <td>${m.dose || '-'}</td>
-      <td>${m.frequencia || '-'}</td>
-      <td>${m.duracao || '-'}</td>
-      <td>${m.observacoes || '-'}</td>
-    </tr>
-  `).join('');
+const buildPrescricaoHtml = (
+  paciente: any,
+  prescricoesInput: any | any[],
+  profissional?: ProfissionalPdf
+) => {
+  const prescricoes = Array.isArray(prescricoesInput)
+    ? prescricoesInput
+    : prescricoesInput
+      ? [prescricoesInput]
+      : [];
+  const ultimaPrescricao = prescricoes[0];
+  const assinanteNome = formatDrName(
+    profissional?.nome || ultimaPrescricao?.dentista_nome,
+    'Médico Dentista'
+  );
+  const assinanteCrm = profissional?.crm || ultimaPrescricao?.dentista_crm || 'Pendente';
+
+  const blocosPrescricoes = prescricoes
+    .map((p: any, idx: number) => {
+      const medicamentos = Array.isArray(p?.medicamentos) ? p.medicamentos : [];
+      const meds = medicamentos
+        .map(
+          (m: any) => `
+          <tr>
+            <td><strong>${m.nome || '-'}</strong></td>
+            <td>${m.dose || '-'}${m.via ? ` (${m.via})` : ''}</td>
+            <td>${m.frequencia || '-'}</td>
+            <td>${m.duracao || '-'}</td>
+            <td>${m.observacoes || '-'}</td>
+          </tr>`
+        )
+        .join('');
+
+      const prescritorNome = formatDrName(
+        p?.dentista_nome || profissional?.nome,
+        'Médico Dentista'
+      );
+
+      return `
+        <div style="margin-bottom: 18px; page-break-inside: avoid;">
+          <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>💊 ${prescricoes.length > 1 ? `Prescrição #${prescricoes.length - idx}` : 'Medicamentos Prescritos'} — ${formatDate(p?.created_at)}</span>
+            <span style="font-weight:600; color:#475569; font-size:10px;">${prescritorNome}</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Medicamento / Apresentação</th>
+                <th>Dosagem / Via</th>
+                <th>Frequência</th>
+                <th>Duração do Tratamento</th>
+                <th>Instruções Especiais</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${meds || '<tr><td colspan="5" class="center" style="color:#94a3b8; padding:12px;">Nenhum medicamento registado.</td></tr>'}
+            </tbody>
+          </table>
+          ${
+            p?.observacoes
+              ? `
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; margin-top:8px;">
+            <p style="font-size:10.5px;"><strong>📌 Instruções e Cuidados Gerais:</strong> ${p.observacoes}</p>
+          </div>`
+              : ''
+          }
+        </div>
+      `;
+    })
+    .join('');
 
   return `<!DOCTYPE html>
 <html lang="pt-AO">
@@ -1449,48 +1610,33 @@ const buildPrescricaoHtml = (paciente: any, prescricao: any) => {
       </div>
       <div class="brand-right">
         <div class="badge-doc">Receita Médica</div>
-        <div class="meta-date">Data: <strong>${formatDate(prescricao?.created_at || new Date().toISOString())}</strong></div>
+        <div class="meta-date">Última Emissão: <strong>${formatDate(ultimaPrescricao?.created_at || new Date().toISOString())}</strong></div>
+        <div class="meta-date">Total de Prescrições: <strong>${prescricoes.length}</strong></div>
       </div>
     </div>
 
     <div class="section-title">👤 Utente / Paciente</div>
     <div class="info-grid">
       <div class="info-item">
-        <span class="info-label">Nome</span>
+        <span class="info-label">Nome Completo</span>
         <span class="info-value">${paciente?.nome || '-'}</span>
       </div>
       <div class="info-item">
-        <span class="info-label">Telefone</span>
+        <span class="info-label">Contacto Telefónico</span>
         <span class="info-value">${paciente?.telefone || '-'}</span>
       </div>
     </div>
 
-    <div class="section-title">💊 Medicamentos Prescritos</div>
-    <table>
-      <thead>
-        <tr>
-          <th>Medicamento / Apresentação</th>
-          <th>Dosagem / Posologia</th>
-          <th>Frequência</th>
-          <th>Duração do Tratamento</th>
-          <th>Instruções Especiais</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${meds || '<tr><td colspan="5" class="center" style="color:#94a3b8; padding:12px;">Nenhum medicamento registado.</td></tr>'}
-      </tbody>
-    </table>
-
-    ${prescricao?.observacoes ? `
-    <div class="section-title">📌 Instruções e Cuidados Gerais</div>
-    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; margin-bottom:14px;">
-      <p>${prescricao.observacoes}</p>
-    </div>` : ''}
+    ${blocosPrescricoes}
 
     <div class="signatures">
-      <div class="sign-box" style="max-width:320px; margin: 40px auto 0 auto;">
-        <div class="sign-line">Dr(a). ${prescricao?.dentista_nome || 'Médico Dentista'}</div>
-        <div class="sign-role">CRM: ${prescricao?.dentista_crm || 'Pendente'} — TeOdonto Angola</div>
+      <div class="sign-box">
+        <div class="sign-line">${paciente?.nome || 'Paciente / Responsável'}</div>
+        <div class="sign-role">Utente / Recebedor</div>
+      </div>
+      <div class="sign-box">
+        <div class="sign-line">${assinanteNome}</div>
+        <div class="sign-role">CRM: ${assinanteCrm} — TeOdonto Angola</div>
       </div>
     </div>
 
@@ -1507,14 +1653,21 @@ const buildPrescricaoHtml = (paciente: any, prescricao: any) => {
 export const exportarAnamnesePdf = async (pacienteId: string): Promise<PdfResult> => {
   try {
     const [pacienteRes, anamneseRes] = await Promise.all([
-      supabase.from('profiles').select('id, nome, telefone').eq('id', pacienteId).single(),
+      supabase.from('profiles').select('id, nome, telefone, dentist_id').eq('id', pacienteId).single(),
       supabase.from('anamneses').select('*').eq('paciente_id', pacienteId).order('updated_at', { ascending: false }).limit(1).maybeSingle(),
     ]);
 
     if (!pacienteRes.data) return { success: false, error: 'Paciente não encontrado' };
     if (!anamneseRes.data) return { success: false, error: 'Nenhuma anamnese encontrada para este paciente' };
 
-    return exportHtmlAsPdf(buildAnamneseHtml(pacienteRes.data, anamneseRes.data), `anamnese-${safeFileName(pacienteRes.data.nome)}.pdf`);
+    const profissional = await resolveProfissionalPdf(
+      (anamneseRes.data as any).dentista_id,
+      undefined,
+      undefined,
+      (pacienteRes.data as any).dentist_id
+    );
+
+    return exportHtmlAsPdf(buildAnamneseHtml(pacienteRes.data, anamneseRes.data, profissional), `anamnese-${safeFileName(pacienteRes.data.nome)}.pdf`);
   } catch (err: any) {
     return { success: false, error: err.message || 'Erro ao gerar PDF da anamnese' };
   }
@@ -1523,21 +1676,29 @@ export const exportarAnamnesePdf = async (pacienteId: string): Promise<PdfResult
 export const exportarPlanoTratamentoPdf = async (pacienteId: string): Promise<PdfResult> => {
   try {
     const [pacienteRes, planoRes] = await Promise.all([
-      supabase.from('profiles').select('id, nome, telefone').eq('id', pacienteId).single(),
-      supabase.from('planos_tratamento').select('id').eq('paciente_id', pacienteId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      supabase.from('profiles').select('id, nome, telefone, dentist_id').eq('id', pacienteId).single(),
+      supabase.from('planos_tratamento').select('id, dentista_id').eq('paciente_id', pacienteId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     ]);
 
     if (!pacienteRes.data) return { success: false, error: 'Paciente não encontrado' };
     if (!planoRes.data?.id) return { success: false, error: 'Nenhum plano encontrado para este paciente' };
 
-    const procedimentosRes = await supabase
-      .from('procedimentos_tratamento')
-      .select('*')
-      .eq('plano_id', planoRes.data.id)
-      .order('created_at', { ascending: true });
+    const [procedimentosRes, profissional] = await Promise.all([
+      supabase
+        .from('procedimentos_tratamento')
+        .select('*')
+        .eq('plano_id', planoRes.data.id)
+        .order('created_at', { ascending: true }),
+      resolveProfissionalPdf(
+        (planoRes.data as any).dentista_id,
+        undefined,
+        undefined,
+        (pacienteRes.data as any).dentist_id
+      ),
+    ]);
 
     return exportHtmlAsPdf(
-      buildPlanoHtml(pacienteRes.data, procedimentosRes.data || []),
+      buildPlanoHtml(pacienteRes.data, procedimentosRes.data || [], profissional),
       `plano-${safeFileName(pacienteRes.data.nome)}.pdf`
     );
   } catch (err: any) {
@@ -1547,16 +1708,55 @@ export const exportarPlanoTratamentoPdf = async (pacienteId: string): Promise<Pd
 
 export const exportarPrescricaoPdf = async (pacienteId: string): Promise<PdfResult> => {
   try {
-    const [pacienteRes, prescricaoRes] = await Promise.all([
-      supabase.from('profiles').select('id, nome, telefone').eq('id', pacienteId).single(),
-      supabase.from('prescricoes').select('*').eq('paciente_id', pacienteId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    const [pacienteRes, prescricoesRes] = await Promise.all([
+      supabase.from('profiles').select('id, nome, telefone, dentist_id').eq('id', pacienteId).single(),
+      supabase.from('prescricoes').select('*').eq('paciente_id', pacienteId).order('created_at', { ascending: false }),
     ]);
 
     if (!pacienteRes.data) return { success: false, error: 'Paciente não encontrado' };
-    if (!prescricaoRes.data) return { success: false, error: 'Nenhuma prescrição encontrada para este paciente' };
+    const prescricoes = prescricoesRes.data || [];
+    if (prescricoes.length === 0) return { success: false, error: 'Nenhuma prescrição encontrada para este paciente' };
+
+    // Enriquecer dentista_nome / dentista_crm para prescrições que não tenham esses campos gravados
+    const client = getAdminClient() || supabase;
+    const dentistaIdsSemNome = Array.from(
+      new Set(
+        prescricoes
+          .filter((p: any) => !p.dentista_nome && p.dentista_id)
+          .map((p: any) => p.dentista_id)
+      )
+    ) as string[];
+
+    let dentistasMap: Record<string, any> = {};
+    if (dentistaIdsSemNome.length > 0) {
+      const { data: dentProfs } = await client
+        .from('profiles')
+        .select('id, nome, crm, numero_registro')
+        .in('id', dentistaIdsSemNome);
+      if (dentProfs) {
+        dentistasMap = Object.fromEntries(dentProfs.map((d: any) => [d.id, d]));
+      }
+    }
+
+    const prescricoesEnriquecidas = prescricoes.map((p: any) => {
+      const d = dentistasMap[p.dentista_id];
+      return {
+        ...p,
+        dentista_nome: p.dentista_nome || d?.nome,
+        dentista_crm: p.dentista_crm || d?.crm || d?.numero_registro,
+      };
+    });
+
+    const primeira = prescricoesEnriquecidas[0];
+    const profissional = await resolveProfissionalPdf(
+      primeira?.dentista_id,
+      primeira?.dentista_nome,
+      primeira?.dentista_crm,
+      (pacienteRes.data as any).dentist_id
+    );
 
     return exportHtmlAsPdf(
-      buildPrescricaoHtml(pacienteRes.data, prescricaoRes.data),
+      buildPrescricaoHtml(pacienteRes.data, prescricoesEnriquecidas, profissional),
       `prescricao-${safeFileName(pacienteRes.data.nome)}.pdf`
     );
   } catch (err: any) {

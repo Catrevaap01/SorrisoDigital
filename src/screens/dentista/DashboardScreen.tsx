@@ -38,6 +38,7 @@ type DocumentoRecente = {
   pacienteId: string;
   pacienteNome: string;
   data: string;
+  quantidade?: number;
 };
 
 type PacienteClinico = {
@@ -98,7 +99,7 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         .select('id, paciente_id, created_at, paciente:profiles!paciente_id(nome)')
         .eq('dentista_id', profile.id)
         .order('created_at', { ascending: false })
-        .limit(6),
+        .limit(50),
       supabase
         .from('prescricoes')
         .select('id', { count: 'exact', head: true })
@@ -115,28 +116,57 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
       return (p as any)?.nome || 'Paciente';
     };
 
+    // Agrupar prescrições por paciente: apenas UM item por paciente contendo todas as suas prescrições
+    const prescricoesPorPaciente = new Map<string, DocumentoRecente>();
+    prescricoesRaw.forEach((item: any) => {
+      if (!item.paciente_id) return;
+      const existing = prescricoesPorPaciente.get(item.paciente_id);
+      if (!existing) {
+        prescricoesPorPaciente.set(item.paciente_id, {
+          id: `prescricao-${item.paciente_id}`,
+          tipo: 'prescricao',
+          pacienteId: item.paciente_id,
+          pacienteNome: getPatientName(item),
+          data: item.created_at,
+          quantidade: 1,
+        });
+      } else {
+        existing.quantidade = (existing.quantidade || 1) + 1;
+        if (new Date(item.created_at || 0).getTime() > new Date(existing.data || 0).getTime()) {
+          existing.data = item.created_at;
+        }
+      }
+    });
+
+    // Deduplicar anamneses e planos por paciente também (mantendo o mais recente)
+    const anamnesesUnicas = new Map<string, DocumentoRecente>();
+    anamnesesRaw.forEach((item: any) => {
+      if (!item.paciente_id || anamnesesUnicas.has(item.paciente_id)) return;
+      anamnesesUnicas.set(item.paciente_id, {
+        id: `anamnese-${item.paciente_id}`,
+        tipo: 'anamnese',
+        pacienteId: item.paciente_id,
+        pacienteNome: getPatientName(item),
+        data: item.updated_at || item.created_at,
+      });
+    });
+
+    const planosUnicos = new Map<string, DocumentoRecente>();
+    planosRaw.forEach((item: any) => {
+      if (!item.paciente_id || planosUnicos.has(item.paciente_id)) return;
+      planosUnicos.set(item.paciente_id, {
+        id: `plano-${item.paciente_id}`,
+        tipo: 'plano',
+        pacienteId: item.paciente_id,
+        pacienteNome: getPatientName(item),
+        data: item.updated_at || item.created_at,
+      });
+    });
+
     const docsRecentesArray: DocumentoRecente[] = [
-      ...anamnesesRaw.map((item: any) => ({
-        id: `anamnese-${item.id}`,
-        tipo: 'anamnese' as const,
-        pacienteId: item.paciente_id,
-        pacienteNome: getPatientName(item),
-        data: item.updated_at || item.created_at,
-      })),
-      ...planosRaw.map((item: any) => ({
-        id: `plano-${item.id}`,
-        tipo: 'plano' as const,
-        pacienteId: item.paciente_id,
-        pacienteNome: getPatientName(item),
-        data: item.updated_at || item.created_at,
-      })),
-      ...prescricoesRaw.map((item: any) => ({
-        id: `prescricao-${item.id}`,
-        tipo: 'prescricao' as const,
-        pacienteId: item.paciente_id,
-        pacienteNome: getPatientName(item),
-        data: item.created_at,
-      })),
+      ...Array.from(anamnesesUnicas.values()),
+      ...Array.from(planosUnicos.values()),
+      ...Array.from(prescricoesPorPaciente.values()),
     ]
       .filter((item) => !!item.pacienteId)
       .sort((a, b) => new Date(b.data || 0).getTime() - new Date(a.data || 0).getTime())
@@ -991,7 +1021,13 @@ const DashboardScreen: React.FC<Props> = ({ navigation }) => {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineTitle}>
-                  {item.tipo === 'anamnese' ? 'Anamnese' : item.tipo === 'plano' ? 'Plano' : 'Prescrição'} - {item.pacienteNome}
+                  {item.tipo === 'anamnese'
+                    ? 'Anamnese'
+                    : item.tipo === 'plano'
+                      ? 'Plano'
+                      : item.quantidade && item.quantidade > 1
+                        ? `Prescrições (${item.quantidade})`
+                        : 'Prescrição'} - {item.pacienteNome}
                 </Text>
                 <Text style={styles.lineMeta}>{formatRelativeTime(item.data)}</Text>
               </View>
