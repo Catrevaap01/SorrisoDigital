@@ -108,14 +108,50 @@ const DentistaRelatorioScreen: React.FC = () => {
     setRefreshing(false);
   }, [carregarDados]);
 
+  const parseAgendamentoDate = (ag: any): Date | null => {
+    const raw = ag?.appointment_date || ag?.data_agendamento || ag?.updated_at || ag?.created_at;
+    if (!raw) return null;
+    const str = String(raw).trim();
+    const ymdMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (ymdMatch) {
+      const [, y, m, d] = ymdMatch;
+      const parsed = new Date(Number(y), Number(m) - 1, Number(d));
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+    const parsed = new Date(str);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  };
+
+  const formatAgendamentoDataHora = (ag: any): string => {
+    const parsed = parseAgendamentoDate(ag);
+    const hora = ag?.appointment_time ? String(ag.appointment_time).trim().slice(0, 5) : '';
+    if (!parsed) {
+      return hora || 'Sem data';
+    }
+    const dataStr = parsed.toLocaleDateString('pt-AO', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+    if (hora) {
+      return `${dataStr} às ${hora}`;
+    }
+    const raw = String(ag?.appointment_date || ag?.data_agendamento || ag?.updated_at || ag?.created_at || '');
+    if (raw.includes('T') || raw.includes(':')) {
+      const horaStr = parsed.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' });
+      return `${dataStr} às ${horaStr}`;
+    }
+    return dataStr;
+  };
+
   const gerarPdfAgendamentos = async () => {
     setGerandoPdf(true);
     try {
       const totalConsultas = agendamentos.length;
       const consultasMes = agendamentos.filter((ag: any) => {
-        const data = new Date(ag.data_agendamento);
+        const data = parseAgendamentoDate(ag);
         const agora = new Date();
-        return data.getMonth() === agora.getMonth() && data.getFullYear() === agora.getFullYear();
+        return data !== null && data.getMonth() === agora.getMonth() && data.getFullYear() === agora.getFullYear();
       }).length;
 
       const faturacaoRes = profile?.id ? await buscarTratamentosFinanceirosDentista(profile.id) : { success: false, data: [] };
@@ -144,14 +180,14 @@ const DentistaRelatorioScreen: React.FC = () => {
 
       const html = `
         <div class="screen-toolbar no-print">
-          <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+          <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
           <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
         </div>
 
         <div class="a4-container">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:20px;">
             <div>
-              <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 TeOdonto Angola</div>
+              <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 Sorriso Digital</div>
               <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:3px; text-transform:uppercase;">Relatório Geral de Actividade Clínica & Financeira</div>
               <div style="font-size:11px; color:#64748b; margin-top:2px;">Médico Dentista: <strong>Dr(a). ${profile?.nome || 'Dentista'}</strong> (CRM: ${profile?.crm || 'N/D'})</div>
             </div>
@@ -193,7 +229,7 @@ const DentistaRelatorioScreen: React.FC = () => {
               ${agendamentos.slice(0, 30).map((ag: any) => `
                 <tr style="page-break-inside:avoid;">
                   <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; font-weight:600; color:#0f172a;">${ag.paciente?.nome || 'N/D'}</td>
-                  <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0;">${new Date(ag.data_agendamento).toLocaleString('pt-AO')}</td>
+                  <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0;">${formatAgendamentoDataHora(ag)}</td>
                   <td style="padding:7px 10px; border-bottom:1px solid #e2e8f0; text-align:center;">
                     <span style="padding:2px 6px; border-radius:4px; font-size:9px; font-weight:700; background:#e0f2fe; color:#0369a1;">
                       ${ag.status || 'Realizado'}
@@ -274,12 +310,12 @@ const DentistaRelatorioScreen: React.FC = () => {
               <div style="border-top:1px solid #475569; margin-bottom:4px; padding-top:4px; font-weight:700; font-size:10.5px;">
                 Direcção Clínica & Auditoria
               </div>
-              <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola</div>
+              <div style="font-size:9.5px; color:#64748b;">Sorriso Digital</div>
             </div>
           </div>
 
           <div style="margin-top:26px; text-align:center; color:#94a3b8; font-size:9px; border-top:1px solid #e2e8f0; padding-top:8px;">
-            Documento emitido electronicamente &bull; TeOdonto Angola &bull; Sistema de Gestão Integrada
+            Documento emitido electronicamente &bull; Sorriso Digital &bull; Sistema de Gestão Integrada
           </div>
         </div>
       `;

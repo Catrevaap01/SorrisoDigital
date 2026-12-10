@@ -96,7 +96,7 @@ const buildHtml = (item: TratamentoFinanceiroItem, numero?: string) => {
     <div class="a4-container">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:22px;">
         <div>
-          <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 TeOdonto Angola</div>
+          <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 Sorriso Digital</div>
           <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:3px; text-transform:uppercase;">Factura &bull; Recibo de Procedimento Odontológico</div>
           <div style="font-size:11px; color:#64748b; margin-top:2px;">Clínica Dentária Especializada &bull; Luanda, Angola</div>
         </div>
@@ -120,7 +120,7 @@ const buildHtml = (item: TratamentoFinanceiroItem, numero?: string) => {
             Profissional Odontológico
           </div>
           <div style="font-size:13px; font-weight:700; color:#0f172a;">Dr(a). ${item.dentista_nome || 'Dentista Responsável'}</div>
-          <div style="font-size:11px; color:#64748b; margin-top:4px;">TeOdonto Angola &bull; Serviços Odontológicos</div>
+          <div style="font-size:11px; color:#64748b; margin-top:4px;">Sorriso Digital &bull; Serviços Odontológicos</div>
         </div>
       </div>
 
@@ -190,12 +190,12 @@ const buildHtml = (item: TratamentoFinanceiroItem, numero?: string) => {
           <div style="border-top:1px solid #475569; margin-bottom:4px; padding-top:4px; font-weight:700; font-size:10.5px;">
             Assinatura / Carimbo Autorizado
           </div>
-          <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola &bull; Departamento de Tesouraria</div>
+          <div style="font-size:9.5px; color:#64748b;">Sorriso Digital &bull; Departamento de Tesouraria</div>
         </div>
       </div>
 
       <div style="margin-top:36px; text-align:center; color:#94a3b8; font-size:9.5px; border-top:1px solid #e2e8f0; padding-top:8px;">
-        Obrigado por escolher a TeOdonto Angola &bull; Documento emitido para efeitos legais e fiscais
+        Obrigado por escolher a Sorriso Digital &bull; Documento emitido para efeitos legais e fiscais
       </div>
     </div>
   `;
@@ -216,7 +216,7 @@ const buildUnifiedHtml = (grupo: GrupoFacturaUnificada, numero?: string) => {
     <div class="a4-container">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:22px;">
         <div>
-          <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 TeOdonto Angola</div>
+          <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 Sorriso Digital</div>
           <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:3px; text-transform:uppercase;">Factura Global Unificada de Tratamentos</div>
           <div style="font-size:11px; color:#64748b; margin-top:2px;">Clínica Dentária Especializada &bull; Luanda, Angola</div>
         </div>
@@ -240,7 +240,7 @@ const buildUnifiedHtml = (grupo: GrupoFacturaUnificada, numero?: string) => {
             Resumo dos Atendimentos
           </div>
           <div style="font-size:12px; font-weight:600; color:#0f172a;">Total de Serviços Inclusos: <strong>${grupo.items.length}</strong></div>
-          <div style="font-size:11px; color:#64748b; margin-top:4px;">Corpo Clínico: ${grupo.dentistas.length > 0 ? grupo.dentistas.join(', ') : 'Especialistas TeOdonto'}</div>
+          <div style="font-size:11px; color:#64748b; margin-top:4px;">Corpo Clínico: ${grupo.dentistas.length > 0 ? grupo.dentistas.join(', ') : 'Especialistas Sorriso Digital'}</div>
         </div>
       </div>
 
@@ -312,12 +312,12 @@ const buildUnifiedHtml = (grupo: GrupoFacturaUnificada, numero?: string) => {
           <div style="border-top:1px solid #475569; margin-bottom:4px; padding-top:4px; font-weight:700; font-size:10.5px;">
             Direcção Financeira & Tesouraria
           </div>
-          <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola &bull; Emitido Electronicamente</div>
+          <div style="font-size:9.5px; color:#64748b;">Sorriso Digital &bull; Emitido Electronicamente</div>
         </div>
       </div>
 
       <div style="margin-top:36px; text-align:center; color:#94a3b8; font-size:9.5px; border-top:1px solid #e2e8f0; padding-top:8px;">
-        TeOdonto Angola &bull; Clínica Especializada em Medicina Dentária e Ortodontia &bull; Luanda
+        Sorriso Digital &bull; Clínica Especializada em Medicina Dentária e Ortodontia &bull; Luanda
       </div>
     </div>
   `;

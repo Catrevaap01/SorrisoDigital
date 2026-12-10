@@ -130,14 +130,14 @@ export const gerarFichaHistorico = async (pacienteId: string): Promise<string> =
     </head>
     <body>
       <div class="screen-toolbar no-print">
-        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
         <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
       </div>
 
       <div class="a4-container">
         <div class="header">
           <div>
-            <div class="logo-title">🦷 TeOdonto Angola</div>
+            <div class="logo-title">🦷 Sorriso Digital</div>
             <div class="subtitle">FICHA CLÍNICA DE HISTÓRICO — ${paciente.nome}</div>
           </div>
           <div style="text-align: right;">
@@ -191,7 +191,7 @@ export const gerarFichaHistorico = async (pacienteId: string): Promise<string> =
         </table>
 
         <div class="footer">
-          <p>TeOdonto Angola &nbsp;·&nbsp; Sistema Digital de Odontologia em Folha A4 &nbsp;·&nbsp; Documento Oficial</p>
+          <p>Sorriso Digital &nbsp;·&nbsp; Sistema Digital de Odontologia em Folha A4 &nbsp;·&nbsp; Documento Oficial</p>
           <p>ID Paciente: ${pacienteId}</p>
         </div>
       </div>

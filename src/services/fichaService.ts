@@ -266,13 +266,13 @@ export const gerarFichaCadastroHTML = async (
 </head>
 <body>
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
   <div class="a4-container">
     <div class="header">
-      <div class="logo">🦷 TeOdonto Angola</div>
+      <div class="logo">🦷 Sorriso Digital</div>
       <div class="subtitle">Ficha de Cadastro do Paciente</div>
       <div class="badge">📋 Gerado em: ${dataGeracao}</div>
     </div>
@@ -352,7 +352,7 @@ export const gerarFichaCadastroHTML = async (
   </div>
 
   <div class="footer">
-    <p>TeOdonto Angola - Sistema Digital de Odontologia</p>
+    <p>Sorriso Digital - Sistema Digital de Odontologia</p>
     <p>ID: ${paciente.id} | Documento confidencial em Folha A4</p>
   </div>
   </div>

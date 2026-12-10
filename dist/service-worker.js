@@ -6,7 +6,7 @@
  * Images: stale while revalidate.
  */
 
-const CACHE_VERSION = 'v3.0.0-1796925943318';
+const CACHE_VERSION = 'v3.0.0-1796928091635';
 const CACHE_STATIC = `teodonto-static-${CACHE_VERSION}`;
 const CACHE_IMAGES = `teodonto-images-${CACHE_VERSION}`;
 const CACHE_API = `teodonto-api-${CACHE_VERSION}`;
@@ -20,12 +20,12 @@ const GENERATED_PRECACHE_ASSETS = [
   "/_expo/static/js/web/AtribuirDentistaAgendamentoScreen-3d03f476f583da199b2f950b453acf2e.js",
   "/_expo/static/js/web/AtribuirDentistaScreen-922906f0e7d4d1411b62541399cba4f8.js",
   "/_expo/static/js/web/CasoDetalheScreen-b5cf2339d3cd74d85f410c42e2434ec6.js",
-  "/_expo/static/js/web/DentistaRelatorioScreen-4ea9530aac52fd542172a18440883ce6.js",
+  "/_expo/static/js/web/DentistaRelatorioScreen-fc55023b1e1a13963bf9daea94c422fc.js",
   "/_expo/static/js/web/EducacaoScreen-60d2f0e5be048c3a6ba7aea7ae38d115.js",
   "/_expo/static/js/web/EvolucaoClinicaScreen-4e25155862d184976749a0980444d78f.js",
   "/_expo/static/js/web/GerirPacientesScreen-56631d1186dfc04509309518a768c77d.js",
   "/_expo/static/js/web/HistoricoScreen-541ab44ddae2043db5e1acd99e20c139.js",
-  "/_expo/static/js/web/index-e9e0d4390afac10726bd8414efc33ae2.js",
+  "/_expo/static/js/web/index-241e59d27b734454e84d6d424e6f4ed7.js",
   "/_expo/static/js/web/PacienteHistoricoScreen-99a344fc466fe204681d73dbee58babc.js",
   "/_expo/static/js/web/PlanoTratamentoScreen-93cf9638a55f8d58920e186fac5b61d8.js",
   "/_expo/static/js/web/PrescricaoScreen-91c721934d6936915d7ae66e1c9c3971.js",

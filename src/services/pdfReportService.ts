@@ -529,13 +529,13 @@ const buildGeneralHtml = (relatorio: any, diretorNome?: string): string => {
 <html lang="pt-AO">
 <head>
   <meta charset="utf-8">
-  <title>Relatório Geral Consolidado — TeOdonto Angola</title>
+  <title>Relatório Geral Consolidado — Sorriso Digital</title>
   <style>${CSS_BASE}</style>
 </head>
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -544,7 +544,7 @@ const buildGeneralHtml = (relatorio: any, diretorNome?: string): string => {
     <!-- ─── Cabeçalho Institucional ─── -->
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">RELATÓRIO CONSOLIDADO DO SISTEMA & AUDITORIA CLÍNICA</div>
         <div class="brand-clinic">Sistema Integrado de Gestão Odontológica · República de Angola</div>
       </div>
@@ -677,7 +677,7 @@ const buildGeneralHtml = (relatorio: any, diretorNome?: string): string => {
     <!-- ─── Declaração de Auditoria ─── -->
     <div class="legal-box">
       <strong>Declaração de Conformidade & Autenticidade:</strong><br>
-      Este relatório consolida os dados operacionais, clínicos e contábeis registados na plataforma TeOdonto Angola. 
+      Este relatório consolida os dados operacionais, clínicos e contábeis registados na plataforma Sorriso Digital. 
       Todas as informações foram auditadas com base no banco de dados relacional (PostgreSQL) com políticas de Row Level Security (RLS) ativas.
       Documento emitido eletronicamente para fins de prestação de contas, arquivo clínico e acompanhamento institucional.
     </div>
@@ -690,13 +690,13 @@ const buildGeneralHtml = (relatorio: any, diretorNome?: string): string => {
       </div>
       <div class="sign-box">
         <div class="sign-line">${diretorNome || 'Administração Geral & Finanças'}</div>
-        <div class="sign-role">Administração Geral · Sorriso Digital / TeOdonto Angola</div>
+        <div class="sign-role">Administração Geral · Sorriso Digital</div>
       </div>
     </div>
 
     <!-- ─── Rodapé ─── -->
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Sistema Digital de Odontologia &nbsp;·&nbsp; Versão Oficial A4<br>
+      Sorriso Digital &nbsp;·&nbsp; Sistema Digital de Odontologia &nbsp;·&nbsp; Versão Oficial A4<br>
       Documento emitido em ${formatDate(relatorio.dataGeracao)} — Código de Auditoria: #AUD-${Math.abs(new Date(relatorio.dataGeracao || Date.now()).getTime()).toString(16).toUpperCase()}
     </div>
 
@@ -738,7 +738,7 @@ const buildDentistaHtml = (data: any): string => {
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -746,7 +746,7 @@ const buildDentistaHtml = (data: any): string => {
 
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">RELATÓRIO CLÍNICO INDIVIDUAL DO DENTISTA</div>
         <div class="brand-clinic">Dr(a). <strong>${d?.nome || '-'}</strong> — Especialidade: <strong>${d?.especialidade || 'Clínica Geral'}</strong></div>
       </div>
@@ -823,12 +823,12 @@ const buildDentistaHtml = (data: any): string => {
       </div>
       <div class="sign-box">
         <div class="sign-line">Direção Clínica</div>
-        <div class="sign-role">TeOdonto Angola</div>
+        <div class="sign-role">Sorriso Digital</div>
       </div>
     </div>
 
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Relatório individual de produção clínica em Folha A4 &nbsp;·&nbsp; Documento confidencial
+      Sorriso Digital &nbsp;·&nbsp; Relatório individual de produção clínica em Folha A4 &nbsp;·&nbsp; Documento confidencial
     </div>
 
   </div>
@@ -853,7 +853,7 @@ const buildSecretarioHtml = (data: any): string => {
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -861,7 +861,7 @@ const buildSecretarioHtml = (data: any): string => {
 
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">RELATÓRIO OPERACIONAL DE SECRETARIA & RECEPÇÃO</div>
         <div class="brand-clinic">Operador(a): <strong>${s?.nome || '-'}</strong> (${s?.email || '-'})</div>
       </div>
@@ -926,12 +926,12 @@ const buildSecretarioHtml = (data: any): string => {
       </div>
       <div class="sign-box">
         <div class="sign-line">Coordenação Administrativa</div>
-        <div class="sign-role">TeOdonto Angola</div>
+        <div class="sign-role">Sorriso Digital</div>
       </div>
     </div>
 
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Relatório operacional emitido em Folha A4 &nbsp;·&nbsp; Documento oficial
+      Sorriso Digital &nbsp;·&nbsp; Relatório operacional emitido em Folha A4 &nbsp;·&nbsp; Documento oficial
     </div>
 
   </div>
@@ -997,7 +997,7 @@ const buildHistoricoPacienteHtml = (
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -1005,7 +1005,7 @@ const buildHistoricoPacienteHtml = (
 
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">HISTÓRICO CLÍNICO CONSOLIDADO DO PACIENTE</div>
         <div class="brand-clinic">Prontuário Odontológico Digital · República de Angola</div>
       </div>
@@ -1095,16 +1095,16 @@ const buildHistoricoPacienteHtml = (
     <div class="signatures">
       <div class="sign-box">
         <div class="sign-line">${formatDrName(profissional?.nome, 'Médico Dentista Assistente')}</div>
-        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Assistente · TeOdonto Angola</div>
+        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Assistente · Sorriso Digital</div>
       </div>
       <div class="sign-box">
         <div class="sign-line">${diretorNome || paciente?.nome || 'Direção Clínica & Arquivo'}</div>
-        <div class="sign-role">${diretorNome ? 'Direção Clínica & Arquivo · TeOdonto Angola' : 'Paciente / Responsável · TeOdonto Angola'}</div>
+        <div class="sign-role">${diretorNome ? 'Direção Clínica & Arquivo · Sorriso Digital' : 'Paciente / Responsável · Sorriso Digital'}</div>
       </div>
     </div>
 
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Histórico Médico Oficial em Folha A4 &nbsp;·&nbsp; Documento Confidencial
+      Sorriso Digital &nbsp;·&nbsp; Histórico Médico Oficial em Folha A4 &nbsp;·&nbsp; Documento Confidencial
     </div>
 
   </div>
@@ -1334,7 +1334,7 @@ const buildAnamneseHtml = (paciente: any, anamnese: any, profissional?: Profissi
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -1342,7 +1342,7 @@ const buildAnamneseHtml = (paciente: any, anamnese: any, profissional?: Profissi
 
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">FICHA DE ANAMNESE CLÍNICA ODONTOLÓGICA</div>
         <div class="brand-clinic">Avaliação Médica Inicial · República de Angola</div>
       </div>
@@ -1395,12 +1395,12 @@ const buildAnamneseHtml = (paciente: any, anamnese: any, profissional?: Profissi
       </div>
       <div class="sign-box">
         <div class="sign-line">${formatDrName(profissional?.nome, 'Médico Dentista Avaliador')}</div>
-        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Avaliador · TeOdonto Angola</div>
+        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Avaliador · Sorriso Digital</div>
       </div>
     </div>
 
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Ficha de Anamnese em Folha A4 &nbsp;·&nbsp; Documento Confidencial
+      Sorriso Digital &nbsp;·&nbsp; Ficha de Anamnese em Folha A4 &nbsp;·&nbsp; Documento Confidencial
     </div>
 
   </div>
@@ -1430,7 +1430,7 @@ const buildPlanoHtml = (paciente: any, procedimentos: any[], profissional?: Prof
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -1438,7 +1438,7 @@ const buildPlanoHtml = (paciente: any, procedimentos: any[], profissional?: Prof
 
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">PLANO DE TRATAMENTO ODONTOLÓGICO & ORÇAMENTO</div>
         <div class="brand-clinic">Clínica Odontológica Especializada · República de Angola</div>
       </div>
@@ -1501,12 +1501,12 @@ const buildPlanoHtml = (paciente: any, procedimentos: any[], profissional?: Prof
       </div>
       <div class="sign-box">
         <div class="sign-line">${formatDrName(profissional?.nome, 'Médico Dentista Assistente')}</div>
-        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Assistente · TeOdonto Angola</div>
+        <div class="sign-role">${profissional?.crm ? `CRM: ${profissional.crm} · ` : ''}Médico Dentista Assistente · Sorriso Digital</div>
       </div>
     </div>
 
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Orçamento Odontológico em Folha A4 &nbsp;·&nbsp; Documento Oficial
+      Sorriso Digital &nbsp;·&nbsp; Orçamento Odontológico em Folha A4 &nbsp;·&nbsp; Documento Oficial
     </div>
 
   </div>
@@ -1596,7 +1596,7 @@ const buildPrescricaoHtml = (
 <body>
 
   <div class="screen-toolbar no-print">
-    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+    <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
     <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
   </div>
 
@@ -1604,7 +1604,7 @@ const buildPrescricaoHtml = (
 
     <div class="brand-header">
       <div class="brand-left">
-        <div class="brand-title">🦷 TeOdonto Angola</div>
+        <div class="brand-title">🦷 Sorriso Digital</div>
         <div class="brand-sub">RECEITUÁRIO MÉDICO & PRESCRIÇÃO ODONTOLÓGICA</div>
         <div class="brand-clinic">Clínica Odontológica Especializada · República de Angola</div>
       </div>
@@ -1636,12 +1636,12 @@ const buildPrescricaoHtml = (
       </div>
       <div class="sign-box">
         <div class="sign-line">${assinanteNome}</div>
-        <div class="sign-role">CRM: ${assinanteCrm} — TeOdonto Angola</div>
+        <div class="sign-role">CRM: ${assinanteCrm} — Sorriso Digital</div>
       </div>
     </div>
 
     <div class="footer">
-      TeOdonto Angola &nbsp;·&nbsp; Receituário Odontológico Oficial em Folha A4 &nbsp;·&nbsp; Válido em território nacional
+      Sorriso Digital &nbsp;·&nbsp; Receituário Odontológico Oficial em Folha A4 &nbsp;·&nbsp; Válido em território nacional
     </div>
 
   </div>

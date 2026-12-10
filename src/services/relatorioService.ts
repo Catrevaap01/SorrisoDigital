@@ -419,14 +419,14 @@ export const buildDentistBillingHtml = (dentistName: string, items: any[], issue
     </head>
     <body>
       <div class="screen-toolbar no-print">
-        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
         <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
       </div>
 
       <div class="a4-container">
         <div class="header">
           <div>
-            <div class="logo-title">🦷 TeOdonto Angola</div>
+            <div class="logo-title">🦷 Sorriso Digital</div>
             <p class="subtitle">RELATÓRIO INDIVIDUAL DE FATURAÇÃO & HONORÁRIOS</p>
             <p class="subtitle">Médico Dentista: <strong>Dr(a). ${dentistName}</strong></p>
           </div>
@@ -502,12 +502,12 @@ export const buildDentistBillingHtml = (dentistName: string, items: any[], issue
           </div>
           <div class="sign-box">
             <div class="sign-line">Direção Financeira</div>
-            <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola</div>
+            <div style="font-size:9.5px; color:#64748b;">Sorriso Digital</div>
           </div>
         </div>
 
         <div class="footer">
-          <p>TeOdonto Angola &nbsp;·&nbsp; Relatório Oficial em Folha A4 &nbsp;·&nbsp; Documento Confidencial</p>
+          <p>Sorriso Digital &nbsp;·&nbsp; Relatório Oficial em Folha A4 &nbsp;·&nbsp; Documento Confidencial</p>
         </div>
       </div>
     </body>
@@ -744,7 +744,7 @@ export const gerarHTMLRelatorio = (relatorio: RelatorioGeral): string => {
     <html lang="pt-AO">
     <head>
       <meta charset="UTF-8">
-      <title>Relatório Geral — TeOdonto Angola</title>
+      <title>Relatório Geral — Sorriso Digital</title>
       <style>
         @page { 
           size: A4 portrait; 
@@ -805,14 +805,14 @@ export const gerarHTMLRelatorio = (relatorio: RelatorioGeral): string => {
     </head>
     <body>
       <div class="screen-toolbar no-print">
-        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
         <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
       </div>
 
       <div class="a4-container">
         <div class="header">
           <div>
-            <div class="logo-title">🦷 TeOdonto Angola</div>
+            <div class="logo-title">🦷 Sorriso Digital</div>
             <p class="subtitle">RELATÓRIO GERAL DO CORPO CLÍNICO</p>
           </div>
           <div style="text-align: right;">
@@ -877,7 +877,7 @@ export const gerarHTMLRelatorio = (relatorio: RelatorioGeral): string => {
         </table>
 
         <div class="footer">
-          <p>TeOdonto Angola &nbsp;·&nbsp; Relatório Oficial em Folha A4 &nbsp;·&nbsp; Documento Oficial</p>
+          <p>Sorriso Digital &nbsp;·&nbsp; Relatório Oficial em Folha A4 &nbsp;·&nbsp; Documento Oficial</p>
         </div>
       </div>
     </body>
@@ -911,7 +911,7 @@ export const buildGeneralBillingHtml = (relatorio: RelatorioGeral, issuedByName?
     <html lang="pt-AO">
     <head>
       <meta charset="UTF-8">
-      <title>Relatório Geral de Faturação — TeOdonto Angola</title>
+      <title>Relatório Geral de Faturação — Sorriso Digital</title>
       <style>
         @page { 
           size: A4 portrait; 
@@ -975,14 +975,14 @@ export const buildGeneralBillingHtml = (relatorio: RelatorioGeral, issuedByName?
     </head>
     <body>
       <div class="screen-toolbar no-print">
-        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+        <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
         <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
       </div>
 
       <div class="a4-container">
         <div class="header">
           <div>
-            <div class="logo-title">🦷 TeOdonto Angola</div>
+            <div class="logo-title">🦷 Sorriso Digital</div>
             <p class="subtitle">RELATÓRIO CONSOLIDADO DE FATURAÇÃO & PRODUÇÃO</p>
             <p class="subtitle" style="margin-top: 4px; font-size: 10.5px; color: #0284c7;">
               ${issuedByName ? `Emitido por: ${issuedByName}` : "Administração Geral"}
@@ -1040,16 +1040,16 @@ export const buildGeneralBillingHtml = (relatorio: RelatorioGeral, issuedByName?
         <div class="signatures">
           <div class="sign-box">
             <div class="sign-line">${issuedByName || 'Direção Clínica'}</div>
-            <div style="font-size:9.5px; color:#64748b;">Direção Clínica · TeOdonto Angola</div>
+            <div style="font-size:9.5px; color:#64748b;">Direção Clínica · Sorriso Digital</div>
           </div>
           <div class="sign-box">
             <div class="sign-line">${issuedByName || 'Direção Financeira'}</div>
-            <div style="font-size:9.5px; color:#64748b;">Direção Financeira · TeOdonto Angola</div>
+            <div style="font-size:9.5px; color:#64748b;">Direção Financeira · Sorriso Digital</div>
           </div>
         </div>
 
         <div class="footer">
-          <p>TeOdonto Angola &nbsp;·&nbsp; Sistema Digital de Odontologia em Folha A4 &nbsp;·&nbsp; Documento Oficial</p>
+          <p>Sorriso Digital &nbsp;·&nbsp; Sistema Digital de Odontologia em Folha A4 &nbsp;·&nbsp; Documento Oficial</p>
         </div>
       </div>
     </body>

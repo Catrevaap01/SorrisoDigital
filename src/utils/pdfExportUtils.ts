@@ -118,13 +118,13 @@ const buildHtmlDocument = (html: string, title?: string): string => {
   const hasContainer = html.includes('a4-container');
   const hasToolbar = html.includes('screen-toolbar');
 
-  const docTitle = title || 'Documento Oficial — TeOdonto Angola';
+  const docTitle = title || 'Documento Oficial — Sorriso Digital';
 
   const toolbarHtml = hasToolbar
     ? ''
     : `
     <div class="screen-toolbar no-print">
-      <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+      <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
       <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
     </div>
   `;
@@ -244,7 +244,7 @@ const showInPageA4Modal = (html: string, filename?: string): Promise<PdfResult> 
     inner.style.cssText =
       'width:100%;max-width:215mm;display:flex;flex-direction:column;align-items:center;';
 
-    const cleanTitle = filename ? filename.replace(/\.pdf$/i, '') : 'Documento TeOdonto';
+    const cleanTitle = filename ? filename.replace(/\.pdf$/i, '') : 'Documento Sorriso Digital';
 
     const topBar = document.createElement('div');
     topBar.className = 'no-print';

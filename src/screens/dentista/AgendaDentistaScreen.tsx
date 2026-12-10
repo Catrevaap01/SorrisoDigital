@@ -356,17 +356,17 @@ const AgendaDentistaScreen: React.FC<any> = ({ navigation }) => {
         return acc;
       }, {} as Record<string, any[]>);
       
-      // Gerar HTML do relatório no padrão A4 oficial TeOdonto Angola
+      // Gerar HTML do relatório no padrão A4 oficial Sorriso Digital
       const htmlContent = `
         <div class="screen-toolbar no-print">
-          <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; TeOdonto Angola</div>
+          <div class="screen-toolbar-title">📄 Folha A4 Oficial &nbsp;·&nbsp; Sorriso Digital</div>
           <button class="screen-toolbar-btn" onclick="window.print()">🖨️ Imprimir / Guardar em PDF (A4)</button>
         </div>
 
         <div class="a4-container">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:18px;">
             <div>
-              <div style="font-size:21px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 TeOdonto Angola</div>
+              <div style="font-size:21px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 Sorriso Digital</div>
               <div style="font-size:12.5px; font-weight:700; color:#0f172a; margin-top:3px; text-transform:uppercase;">Relatório Geral de Faturação & Atendimentos</div>
               <div style="font-size:11px; color:#64748b; margin-top:2px;">Médico Dentista: <strong>Dr(a). ${profile?.nome || 'Dentista'}</strong></div>
             </div>
@@ -458,12 +458,12 @@ const AgendaDentistaScreen: React.FC<any> = ({ navigation }) => {
               <div style="border-top:1px solid #475569; margin-bottom:4px; padding-top:4px; font-weight:700; font-size:10.5px;">
                 Direcção Administrativa & Financeira
               </div>
-              <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola</div>
+              <div style="font-size:9.5px; color:#64748b;">Sorriso Digital</div>
             </div>
           </div>
 
           <div style="margin-top:26px; text-align:center; color:#94a3b8; font-size:9px; border-top:1px solid #e2e8f0; padding-top:8px;">
-            Documento emitido electronicamente pelo TeOdonto Angola &nbsp;·&nbsp; Válido como comprovativo financeiro oficial
+            Documento emitido electronicamente pelo Sorriso Digital &nbsp;·&nbsp; Válido como comprovativo financeiro oficial
           </div>
         </div>
       `;
@@ -1010,7 +1010,7 @@ const AgendaDentistaScreen: React.FC<any> = ({ navigation }) => {
           <div class="a4-container">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #0284c7; padding-bottom:14px; margin-bottom:22px;">
               <div>
-                <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 TeOdonto Angola</div>
+                <div style="font-size:22px; font-weight:800; color:#0369a1; letter-spacing:-0.5px;">🦷 Sorriso Digital</div>
                 <div style="font-size:13px; font-weight:700; color:#0f172a; margin-top:3px; text-transform:uppercase;">Recibo Oficial de Quitação Odontológica</div>
                 <div style="font-size:11px; color:#64748b; margin-top:2px;">Clínica Dentária Especializada &bull; Luanda, Angola</div>
               </div>
@@ -1034,7 +1034,7 @@ const AgendaDentistaScreen: React.FC<any> = ({ navigation }) => {
                   Profissional de Saúde Responsável
                 </div>
                 <div style="font-size:13px; font-weight:700; color:#0f172a;">Dr(a). ${profile?.nome || 'Dentista'}</div>
-                <div style="font-size:11px; color:#64748b; margin-top:4px;">Corpo Clínico Odontológico &bull; TeOdonto Angola</div>
+                <div style="font-size:11px; color:#64748b; margin-top:4px;">Corpo Clínico Odontológico &bull; Sorriso Digital</div>
               </div>
             </div>
 
@@ -1098,12 +1098,12 @@ const AgendaDentistaScreen: React.FC<any> = ({ navigation }) => {
                 <div style="border-top:1px solid #475569; margin-bottom:4px; padding-top:4px; font-weight:700; font-size:10.5px;">
                   Assinatura / Carimbo do Caixa
                 </div>
-                <div style="font-size:9.5px; color:#64748b;">TeOdonto Angola &bull; Departamento Financeiro</div>
+                <div style="font-size:9.5px; color:#64748b;">Sorriso Digital &bull; Departamento Financeiro</div>
               </div>
             </div>
 
             <div style="margin-top:36px; text-align:center; color:#94a3b8; font-size:9.5px; border-top:1px solid #e2e8f0; padding-top:8px;">
-              Agradecemos a sua preferência &bull; TeOdonto Angola &bull; O seu sorriso em primeiro lugar
+              Agradecemos a sua preferência &bull; Sorriso Digital &bull; O seu sorriso em primeiro lugar
             </div>
           </div>
         `;
